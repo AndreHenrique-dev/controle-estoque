@@ -1,7 +1,7 @@
 from time import sleep
-from app.database import *
-from app.ui import *
-from app.validators import *
+from app.database import connector
+from app.ui import title
+from app.validators import is_float, is_int, max_len
 
 connection = connector()
 
@@ -23,23 +23,26 @@ def mainMenu(): #Menu principal.
 
 
 def createProduct(): #Inserir novos produtos.
-    cursor = connection.cursor() #Criar cursor.
-    print()
-    title("CADASTRO DE PRODUTOS")
+    try:
+        cursor = connection.cursor() #Criar cursor.
+        print()
+        title("CADASTRO DE PRODUTOS")
 
-    code = max_len(name = input("CÓDIGO(5 digitos): "), limit = 5)
-    name = input("NOME: ")
-    price = is_float(input("PREÇO: "))
-    quant = input("ESTOQUE: ")
-    param = (code,name,price,quant)
-    sql = ("INSERT INTO estoque (codigo,nome,preco,quantidade) values (%s,%s,%s,%s)")
+        code = max_len(input("CÓDIGO(5 digitos): "), 5)
+        name = input("NOME: ")
+        price = is_float(input("PREÇO: "))
+        quant = is_int(input("ESTOQUE: "))
+        param = (code,name,price,quant)
+        sql = ("INSERT INTO estoque (codigo,nome,preco,quantidade) values (%s,%s,%s,%s)")
 
-    cursor.execute(sql,param)
-    connection.commit()
+        cursor.execute(sql,param)
+        connection.commit()
 
-    cursor.close()
+        cursor.close()
 
-    print("\nProduto cadastrado com sucesso!")
+        print("\nProduto cadastrado com sucesso!")
+    except:
+        cursor.close()
 
 def readProduct(): #Listar produtos.
     print()

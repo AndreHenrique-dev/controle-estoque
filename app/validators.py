@@ -1,31 +1,37 @@
 def is_float(num):
     while True:
-        num = num.strip()
         try:
-            num = num.replace(',','.')
-            num = float(num)
+            num = float(num.strip(num.replace(',','.')))
+        
+            if num < 0:
+                raise ValueError
+            
             return num
         except:
+            print()
             print("Entrada invalida!")
             num = input("Digite novamente: ")
-
-def is_int(num):
-    num = num.strip()
-    try:
-        num = int(num)
-        return num
-    except:
-        print("Entrada invalida!")
-        num = input("Digite novamente: ")
         
 
-def max_len(name, limit):
+def is_int(num):
     while True:
-        name = name.strip()
-        if len(name) > limit:
-            print()
-            print(f"Entrada invalida! Limite {limit} caracteres.")
-            name = input("Digite novamente: ")
-        else:
-            return name
+        try:
+            num = int(num.strip())
+           
+            if num < 0:
+                raise ValueError
             
+            return num
+        except:
+            print()
+            print("Entrada invalida!")
+            num = input("Digite novamente: ")
+    
+def max_len(string, limit):
+    while True:
+        string = string.strip()
+        if len(string) != 5:
+            print(f"Entrada invalida! O Código precisa ter {limit} caracteres.")
+            string = input("Digite novamente: ")
+        else:
+            return string

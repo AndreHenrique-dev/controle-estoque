@@ -1,5 +1,6 @@
-from app.services import *
+from app.services import mainMenu, createProduct, readProduct, uptadeProduct, deleteProduct, connector, connection
 from app.ui import title
+from mysql.connector import Error
 
 #Programa principal:
 

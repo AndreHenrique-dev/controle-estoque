@@ -1,28 +1,28 @@
 def is_float(num):
     while True:
         try:
-            num = float(num.strip(num.replace(',','.')))
+            num = num.strip()
+            num = float(num.replace(',','.'))
         
-            if num < 0:
+            if num <= 0:
                 raise ValueError
             
             return num
-        except:
+        except ValueError:
             print()
             print("Entrada invalida!")
             num = input("Digite novamente: ")
         
-
 def is_int(num):
     while True:
         try:
-            num = int(num.strip())
+            num = int(num.replace(' ',''))
            
             if num < 0:
                 raise ValueError
             
             return num
-        except:
+        except ValueError:
             print()
             print("Entrada invalida!")
             num = input("Digite novamente: ")

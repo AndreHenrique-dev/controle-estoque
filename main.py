@@ -1,4 +1,4 @@
-from app.services import mainMenu, createProduct, readProduct, uptadeProduct, deleteProduct, connector, connection
+from app.services import mainMenu, createProduct, readProduct, updateProduct, deleteProduct, connector, connection
 from app.ui import title
 from mysql.connector import Error
 
@@ -15,7 +15,7 @@ while True:
         elif mainMenu_option == '2':
             readProduct()
         elif mainMenu_option == '3':
-            uptadeProduct()
+            updateProduct()
         elif mainMenu_option == '4':
             deleteProduct()
         else:

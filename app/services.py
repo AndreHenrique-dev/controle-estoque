@@ -1,7 +1,9 @@
 from time import sleep
 from app.database import connector
+from mysql.connector import Error
 from app.ui import title
 from app.validators import is_float, is_int, max_len
+from typing import Any
 
 connection = connector()
 
@@ -24,6 +26,7 @@ def mainMenu(): #Menu principal.
 
 def createProduct(): #Inserir novos produtos.
     try:
+        cursor = None
         cursor = connection.cursor() #Criar cursor.
         print()
         title("CADASTRO DE PRODUTOS")
@@ -38,76 +41,106 @@ def createProduct(): #Inserir novos produtos.
         cursor.execute(sql,param)
         connection.commit()
 
-        cursor.close()
-
         print("\nProduto cadastrado com sucesso!")
-    except:
-        cursor.close()
+
+    except Error as erro:
+        print("Não foi possivel cadastrar o produto!")
+        print(f"Erro > {erro}")
+        connection.rollback()
+
+    finally:
+        if cursor:
+            cursor.close()
 
 def readProduct(): #Listar produtos.
     print()
     title("LISTANDO PRODUTOS")
-    cursor = connection.cursor(dictionary = True) #Criar cursor.
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary = True) #Criar cursor.
 
-    sql = ('SELECT * FROM estoque') #Variavel com comando SQL.
+        sql = ('SELECT * FROM estoque') #Variavel com comando SQL.
 
-    cursor.execute(sql) #Executando o comando no banco de dados.
+        cursor.execute(sql) #Executando o comando no banco de dados.
 
-    estoque  = cursor.fetchall() #Recolhendo todos os dados do cursor.
+        estoque = cursor.fetchall() #Recolhendo todos os dados do cursor.
 
-    print(f"{'CÓDIGO':<7} {'NOME':<20} {'PREÇO':>8} {'ESTOQUE':>14}")
-    print('-' * 53)
+        print(f"{'CÓDIGO':<7} {'NOME':<20} {'PREÇO':>8} {'ESTOQUE':>14}")
+        print('-' * 53)
 
-    for products in estoque:
-        print(f"{products['codigo']:<7} {products['nome']:<20} {'R$':>5} {products['preco']:>6.2f} {products['quantidade']:>10}")
-        sleep(0.4)
-
-    cursor.close()
+        for product in estoque:
+            print(f"{product['codigo']:<7} {product['nome']:<20} {'R$':>5} {product['preco']:>6.2f} {product['quantidade']:>10}")
+            sleep(0.4)
+    except Error as erro:
+        print("Não foi possível listar os produtos!")
+        print(f"Erro > {erro}")
+    finally:
+        if cursor:
+            cursor.close()
     
 
-def uptadeProduct():
-    print()
-    title("atualizando produtos")
-    if products:
-        updateProduct_option = ''
+def updateProduct():
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+        title("ATUALIZANDO PRODUTOS")
 
-        while True:
-            search = input("\nDigite o ID do produto: ").upper()
-            for product in products:
-                if search == product['id']:
-                    print(f"\nEncontrei {product['id']}!\n")
-                    while True:
-                        idProduct = input("Digite o novo ID: ").upper()
-                        for i in products:
-                            if idProduct == i['id'] and idProduct != product['id']:
-                                print("Esse ID ja foi cadastrado! Tente novamente.\n")
-                                break
-                        else:
-                            product['id'] = idProduct
-                            break
-                    product['name'] = input("Digite o novo nome: ").upper()
-                    product['price'] = float(input("Digite o novo preço: R$"))
-                    product['quant'] = int(input("Digite o novo estoque: "))
-                    print("\nPRODUTO ATUALIZADO!\n")
-                    print(f"ID: {product['id']}"),sleep(0.3)
-                    print(f"NOME: {product['name']}"),sleep(0.3)
-                    print(f"PREÇO: R${product['price']}"),sleep(0.3)
-                    print(f"ESTOQUE: {product['quant']}")
+        old_code = max_len(input("Produto(Código): "), 5)
 
-                    while True:
-                        updateProduct_option = input("\nDeseja continuar? [S/N] ").upper()
-                        if updateProduct_option in ("S","N"):
-                            break
-                        else:
-                            print("Opção invalida! Digite uma opção valida.")
-                    break
-            else:
-                print("\nNão encontrei! Digite novamente\n")
-            if updateProduct_option == 'N':
-                break
-    else:
-        print("Nenhum produto cadastrado!")
-        sleep(1)
+        param_Select = (old_code,)
+
+        sql = "SELECT * FROM estoque WHERE codigo = %s"
+        cursor.execute(sql, param_Select)
+
+        old_product = cursor.fetchone()
+
+        if old_product is None:
+            print(f"Nenhum produto com o código {old_code} encontrado!")
+            return
+
+        code = max_len(input("NOVO CÓDIGO(5 digitos): "), 5)
+        name = input("NOVO NOME: ")
+        price = is_float(input("NOVO PREÇO: "))
+        quant = is_int(input("NOVO ESTOQUE: "))
+
+        param = (code, name, price, quant, old_code)
+
+        old_product_data = (
+            old_product['codigo'],
+            old_product['nome'],
+            old_product['preco'],
+            old_product['quantidade']
+        )
+
+        if old_product_data == param[:-1]:
+            print("Nenhuma alteração foi necessária")
+            return
+
+        sql = "UPDATE estoque SET codigo = %s, nome = %s, preco = %s, quantidade = %s WHERE codigo = %s"
+            
+
+        cursor.execute(sql, param)
+
+        if cursor.rowcount > 0:
+            connection.commit()
+            print("\nProduto atualizado com sucesso!")
+        else:
+            print("\nNenhuma linha foi alterada.")
+
+    except Error as erro:
+        connection.rollback()
+        print("Não foi possível atualizar o produto!")
+
+        if erro.errno == 1062:
+            print("Esse código já foi cadastrado!")
+
+        print(f"Erro > {erro}")
+
+    finally:
+        if cursor:
+            cursor.close()
+        
+
 
 def deleteProduct():
     deleteProducts_option = ''

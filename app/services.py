@@ -78,14 +78,13 @@ def readProduct(): #Listar produtos.
         if cursor:
             cursor.close()
     
-
 def updateProduct():
     cursor = None
     try:
         cursor = connection.cursor(dictionary=True)
         title("ATUALIZANDO PRODUTOS")
 
-        old_code = max_len(input("Produto(Código): "), 5)
+        old_code = max_len(input("PRODUTO(CÓDIGO): "), 5)
 
         param_Select = (old_code,)
 
@@ -140,43 +139,45 @@ def updateProduct():
         if cursor:
             cursor.close()
         
-
-
 def deleteProduct():
-    deleteProducts_option = ''
-    if products:
+    cursor = None
+    title("EXCLUINDO PRODUTO")
+    try:
+        cursor = connection.cursor()
+
+        code = max_len(input("DIGITE O PRODUTO(CÓDIGO) A SER EXCLUIDO: "),5)
+        param = (code,)
+
+        sql = "SELECT codigo FROM estoque WHERE codigo = %s"
+        cursor.execute(sql,param)
+
+        product = cursor.fetchone()
+
+        if product is None:
+            print(f"Produto {code} não encontrado!")
+            return
+
         while True:
-            delete_IdProduct = input("Digite o ID do produto: ").upper()
-            print()
-            for i,product in enumerate(products):
-                if delete_IdProduct == product['id']:
-                    print("Produto encontrado! Excluindo...")
-                    del products[i]
-                    sleep(0.5)
-                    print("Produto excluido!\n")
-                    print(f"Lista atualizada:")
-                    if products:
-                        print(f"{"ID":<10}{"NOME":<12}{"PREÇO":<11}{"ESTOQUE":>5}")
-                        print('-'*40)
-                        for product in products:
-                            sleep(0.5)
-                            print(f"{product['id']:<10}{product['name']:<12}R${product['price']:<5}{product['quant']:>8}")
-
-                        while True:
-                            deleteProducts_option = input("\nDeseja continuar? [S/N] ").upper()
-                            if deleteProducts_option in ('S', 'N'):
-                                break
-                            else:
-                                print("Entrada invalida! Digite novamente.")
-                        break
-                    else:
-                        print("Lista vazia!")
-                        break
-            else:
-                print("Não encontrei! Tente novamente\n")
-
-            if deleteProducts_option == 'N' or not products:
+            option = max_len(input(f"TEM CERTEZA QUE DESEJA EXCLUIR O PRODUTO {code}? [S/N]"),1).strip().upper()
+            if option in ('S','N'):
                 break
-    else:
-        print("Nenhum produto cadastrado!")
-        sleep(1)
+            else:
+                print("Opção invalida! Digite S ou N.")
+
+        if option == 'S':
+            sql = "DELETE FROM estoque WHERE codigo = %s"
+            cursor.execute(sql,param)
+            connection.commit()
+        else:
+            return
+
+        print(f"Produto {code} excluido!")
+    except Error as erro:
+        connection.rollback()
+        print("Não foi possível excluir o produto!")
+        print(f"Erro > {erro}")
+    finally:
+        if cursor:
+            cursor.close()
+
+
